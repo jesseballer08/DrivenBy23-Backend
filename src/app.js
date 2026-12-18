@@ -4,8 +4,20 @@ import messagesRouter from './routes/messages.js';
 
 const app = express();
 
-// Middleware: andere websites toelaten en JSON in de body lezen
-app.use(cors());
+// CORS: alleen onze eigen frontend mag de API gebruiken
+// - lokaal tijdens het ontwikkelen (Vite draait op poort 5173)
+// - online: de adressen uit FRONTEND_URL (komma-gescheiden)
+const toegelatenAdressen = [
+  'http://localhost:5173',
+  ...(process.env.FRONTEND_URL ?? '')
+    .split(',')
+    .map((adres) => adres.trim().replace(/\/$/, ''))
+    .filter(Boolean),
+];
+
+app.use(cors({ origin: toegelatenAdressen }));
+
+// JSON in de body lezen
 app.use(express.json());
 
 // Health check: controleert of de API werkt (JSend: success)

@@ -1,21 +1,23 @@
 import express from 'express';
 import cors from 'cors';
+import messagesRouter from './routes/messages.js';
 
 const app = express();
 
-// CORS: laat de frontend (op een andere URL) de API aanroepen
+// Middleware: andere websites toelaten en JSON in de body lezen
 app.use(cors());
-
-// Lees JSON uit de body van een request (nodig voor POST later)
 app.use(express.json());
 
-// Test-endpoint: controleert of de API werkt
+// Health check: controleert of de API werkt (JSend: success)
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'success',
     data: { message: 'Driven by 23 API werkt' },
   });
 });
+
+// Routes voor de boodschappen van bezoekers
+app.use('/api/messages', messagesRouter);
 
 // 404: de gevraagde route bestaat niet (JSend: fail)
 app.use((req, res) => {
@@ -25,8 +27,17 @@ app.use((req, res) => {
   });
 });
 
-// 500: onverwachte fout in de server (JSend: error)
+// Foutafhandeling: ongeldige JSON (400) of onverwachte fout (500)
 app.use((err, req, res, next) => {
+  // Ongeldige JSON in de body: fout van de bezoeker (JSend: fail)
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      status: 'fail',
+      data: { body: 'De body is geen geldige JSON' },
+    });
+  }
+
+  // Onverwachte fout in de server (JSend: error)
   console.error(err);
   res.status(500).json({
     status: 'error',

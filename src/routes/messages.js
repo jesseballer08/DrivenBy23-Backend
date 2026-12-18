@@ -1,8 +1,55 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
-import Message from '../models/Message.js';
+import Message, { YEARS } from '../models/Message.js';
 
 const router = Router();
+
+const STANDAARD_LIMIT = 50;
+const MAX_LIMIT = 100;
+
+// GET /api/messages: boodschappen ophalen, de nieuwste eerst
+// Optioneel: ?year=1991 (één kampioensjaar) en ?limit=10 (aantal)
+router.get('/', async (req, res, next) => {
+  try {
+    const fouten = {};
+    const filter = {};
+    let limit = STANDAARD_LIMIT;
+
+    // year controleren: moet één van de kampioensjaren zijn
+    if (req.query.year !== undefined) {
+      const year = Number(req.query.year);
+      if (YEARS.includes(year)) {
+        filter.year = year;
+      } else {
+        fouten.year = 'Het jaar moet 1991, 1992, 1993, 1996, 1997 of 1998 zijn';
+      }
+    }
+
+    // limit controleren: geheel getal van 1 tot 100
+    if (req.query.limit !== undefined) {
+      const gevraagd = Number(req.query.limit);
+      if (Number.isInteger(gevraagd) && gevraagd >= 1 && gevraagd <= MAX_LIMIT) {
+        limit = gevraagd;
+      } else {
+        fouten.limit = `De limit moet een geheel getal van 1 tot ${MAX_LIMIT} zijn`;
+      }
+    }
+
+    // Foute query parameters: 400 met een melding per parameter
+    if (Object.keys(fouten).length > 0) {
+      return res.status(400).json({ status: 'fail', data: fouten });
+    }
+
+    const messages = await Message.find(filter)
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .select('text year createdAt');
+
+    res.status(200).json({ status: 'success', data: { messages } });
+  } catch (error) {
+    next(error);
+  }
+});
 
 // POST /api/messages: een nieuwe boodschap opslaan
 router.post('/', async (req, res, next) => {

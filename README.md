@@ -6,7 +6,7 @@ Frontend: https://github.com/jesseballer08/DrivenBy23-Frontend
 
 ## Project starten
 
-Je hebt [Node.js](https://nodejs.org) en een MongoDB-database nodig.
+Je hebt [Node.js](https://nodejs.org/) nodig.
 
     git clone https://github.com/jesseballer08/DrivenBy23-Backend.git
     cd DrivenBy23-Backend
@@ -14,34 +14,35 @@ Je hebt [Node.js](https://nodejs.org) en een MongoDB-database nodig.
     cp .env.example .env
     npm run dev
 
-Vul daarna `MONGODB_URI` in je `.env` in. De API draait op http://localhost:3000.
+Vul daarna je eigen waarden in `.env` in (zie hieronder). De API draait op http://localhost:3000.
 
 ## Database
 
-Online gebruikt de API **MongoDB Atlas**. Lokaal kan je ook een eigen MongoDB gebruiken, bijvoorbeeld als je netwerk de verbinding met Atlas blokkeert (poort 27017).
+De API gebruikt MongoDB via [mongoose](https://mongoosejs.com/). Je kunt kiezen:
 
-MongoDB lokaal installeren op macOS:
+- **MongoDB Atlas** (online): maak een gratis cluster aan en zet de connection string in `MONGODB_URI`.
+- **Lokaal** (macOS met Homebrew):
 
-    brew tap mongodb/brew
-    brew install mongodb-community
-    brew services start mongodb/brew/mongodb-community
+      brew tap mongodb/brew
+      brew install mongodb-community
+      brew services start mongodb/brew/mongodb-community
 
-Zet dan in je `.env`:
+  Gebruik dan `MONGODB_URI=mongodb://127.0.0.1:27017/drivenby23`.
 
-    MONGODB_URI=mongodb://127.0.0.1:27017/drivenby23
+De server start pas als de verbinding met de database gelukt is. Ontbreekt `MONGODB_URI`, dan stopt de server met een duidelijke foutmelding.
 
 ## Omgevingsvariabelen
 
-Kopieer `.env.example` naar `.env` en vul de waarden in. Het bestand `.env` staat nooit op GitHub.
+| Naam | Uitleg | Voorbeeld |
+|---|---|---|
+| `PORT` | Poort waarop de API draait | `3000` |
+| `MONGODB_URI` | Connection string van MongoDB | `mongodb+srv://<gebruiker>:<wachtwoord>@<cluster>.mongodb.net/drivenby23` |
 
-| Variabele | Uitleg |
-|---|---|
-| `PORT` | Poort waarop de server draait (standaard 3000) |
-| `MONGODB_URI` | Connectiestring naar de MongoDB-database (Atlas of lokaal) |
+Het bestand `.env` staat in `.gitignore` en komt nooit in de repo. Gebruik `.env.example` als voorbeeld.
 
 ## Datamodel
 
-**Message**: een boodschap van een bezoeker.
+Een boodschap (`Message`) heeft deze velden:
 
 | Veld | Type | Regels |
 |---|---|---|
@@ -56,6 +57,33 @@ Alle antwoorden volgen het [JSend](https://github.com/omniti-labs/jsend)-formaat
 | Methode | Route | Uitleg |
 |---|---|---|
 | GET | `/api/health` | Controleert of de API werkt |
+| POST | `/api/messages` | Slaat een boodschap van een bezoeker op |
+
+### POST /api/messages
+
+Body (JSON):
+
+```json
+{
+  "text": "Nooit opgeven",
+  "year": 1991
+}
+```
+
+Testen met curl:
+
+```bash
+curl -i -X POST http://localhost:3000/api/messages -H "Content-Type: application/json" -d '{"text":"Nooit opgeven","year":1991}'
+```
+
+Mogelijke antwoorden:
+
+| Status | Wanneer | Antwoord |
+|---|---|---|
+| 201 | Boodschap opgeslagen | `{ "status": "success", "data": { "message": { ... } } }` |
+| 400 | Lege tekst, meer dan 140 tekens of ongeldig jaar | `{ "status": "fail", "data": { "text": "...", "year": "..." } }` |
+| 400 | De body is geen geldige JSON | `{ "status": "fail", "data": { "body": "De body is geen geldige JSON" } }` |
+| 500 | Onverwachte fout in de server | `{ "status": "error", "message": "Er ging iets mis op de server" }` |
 
 ## Werkwijze
 

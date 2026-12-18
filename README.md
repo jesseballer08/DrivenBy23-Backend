@@ -57,7 +57,31 @@ Alle antwoorden volgen het [JSend](https://github.com/omniti-labs/jsend)-formaat
 | Methode | Route | Uitleg |
 |---|---|---|
 | GET | `/api/health` | Controleert of de API werkt |
+| GET | `/api/messages` | Haalt boodschappen op, de nieuwste eerst |
 | POST | `/api/messages` | Slaat een boodschap van een bezoeker op |
+
+### GET /api/messages
+
+Optionele query parameters:
+
+| Parameter | Uitleg | Standaard |
+|---|---|---|
+| `year` | Alleen boodschappen van dit kampioensjaar (1991, 1992, 1993, 1996, 1997 of 1998) | alle jaren |
+| `limit` | Aantal boodschappen, een geheel getal van 1 tot 100 | 50 |
+
+Voorbeelden:
+
+    http://localhost:3000/api/messages
+    http://localhost:3000/api/messages?year=1991
+    http://localhost:3000/api/messages?year=1991&limit=10
+
+Mogelijke antwoorden:
+
+| Status | Wanneer | Antwoord |
+|---|---|---|
+| 200 | Boodschappen opgehaald | `{ "status": "success", "data": { "messages": [ ... ] } }` |
+| 400 | Ongeldig jaar of ongeldige limit | `{ "status": "fail", "data": { "year": "...", "limit": "..." } }` |
+| 500 | Onverwachte fout in de server | `{ "status": "error", "message": "Er ging iets mis op de server" }` |
 
 ### POST /api/messages
 

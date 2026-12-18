@@ -2,11 +2,11 @@
 
 Node.js API voor **Driven by 23 — De kampioensbanners als tijdlijn**. De API slaat de boodschappen van bezoekers op ("Wat drijft jou?") samen met het kampioensjaar dat ze kozen. De frontend gebruikt die boodschappen in de 3D-arena.
 
-Frontend: https://github.com/jesseballer08/DrivenBy23-BuildDigitalProducts
+Frontend: https://github.com/jesseballer08/DrivenBy23-Frontend
 
 ## Project starten
 
-Je hebt [Node.js](https://nodejs.org) nodig.
+Je hebt [Node.js](https://nodejs.org) en een MongoDB-database nodig.
 
     git clone https://github.com/jesseballer08/DrivenBy23-Backend.git
     cd DrivenBy23-Backend
@@ -14,7 +14,21 @@ Je hebt [Node.js](https://nodejs.org) nodig.
     cp .env.example .env
     npm run dev
 
-De API draait daarna op http://localhost:3000.
+Vul daarna `MONGODB_URI` in je `.env` in. De API draait op http://localhost:3000.
+
+## Database
+
+Online gebruikt de API **MongoDB Atlas**. Lokaal kan je ook een eigen MongoDB gebruiken, bijvoorbeeld als je netwerk de verbinding met Atlas blokkeert (poort 27017).
+
+MongoDB lokaal installeren op macOS:
+
+    brew tap mongodb/brew
+    brew install mongodb-community
+    brew services start mongodb/brew/mongodb-community
+
+Zet dan in je `.env`:
+
+    MONGODB_URI=mongodb://127.0.0.1:27017/drivenby23
 
 ## Omgevingsvariabelen
 
@@ -23,6 +37,17 @@ Kopieer `.env.example` naar `.env` en vul de waarden in. Het bestand `.env` staa
 | Variabele | Uitleg |
 |---|---|
 | `PORT` | Poort waarop de server draait (standaard 3000) |
+| `MONGODB_URI` | Connectiestring naar de MongoDB-database (Atlas of lokaal) |
+
+## Datamodel
+
+**Message**: een boodschap van een bezoeker.
+
+| Veld | Type | Regels |
+|---|---|---|
+| `text` | String | Verplicht, maximaal 140 tekens |
+| `year` | Number | Verplicht, één van 1991, 1992, 1993, 1996, 1997, 1998 |
+| `createdAt` | Date | Automatisch |
 
 ## Endpoints
 

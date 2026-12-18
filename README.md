@@ -2,7 +2,8 @@
 
 Node.js API voor **Driven by 23 — De kampioensbanners als tijdlijn**. De API slaat de boodschappen van bezoekers op ("Wat drijft jou?") samen met het kampioensjaar dat ze kozen. De frontend gebruikt die boodschappen in de 3D-arena.
 
-Frontend: https://github.com/jesseballer08/DrivenBy23-Frontend
+- Online API: https://drivenby23-api.onrender.com/api/health
+- Frontend: https://github.com/jesseballer08/DrivenBy23-Frontend
 
 ## Project starten
 
@@ -35,10 +36,32 @@ De server start pas als de verbinding met de database gelukt is. Ontbreekt `MONG
 
 | Naam | Uitleg | Voorbeeld |
 |---|---|---|
-| `PORT` | Poort waarop de API draait | `3000` |
+| `PORT` | Poort waarop de API draait (op Render automatisch) | `3000` |
 | `MONGODB_URI` | Connection string van MongoDB | `mongodb+srv://<gebruiker>:<wachtwoord>@<cluster>.mongodb.net/drivenby23` |
+| `FRONTEND_URL` | Adres(sen) van de frontend die de API mogen gebruiken, komma-gescheiden | `https://<jullie-frontend>.vercel.app` |
 
 Het bestand `.env` staat in `.gitignore` en komt nooit in de repo. Gebruik `.env.example` als voorbeeld.
+
+## CORS
+
+Alleen onze eigen frontend mag de API vanuit de browser gebruiken:
+
+- `http://localhost:5173` (de frontend lokaal met Vite)
+- de adressen in `FRONTEND_URL`
+
+Andere websites krijgen geen toestemming van de browser. Een link rechtstreeks openen in de browser of testen met curl werkt wel altijd.
+
+## Online zetten (Render)
+
+De API draait op [Render](https://render.com/) als Web Service, gekoppeld aan de `main`-branch. Elke merge in `main` zet automatisch een nieuwe versie online.
+
+| Instelling | Waarde |
+|---|---|
+| Build Command | `npm install` |
+| Start Command | `npm start` |
+| Environment Variables | `MONGODB_URI` (Atlas) en `FRONTEND_URL` |
+
+De geheime gegevens staan alleen in Render, nooit in de repo. De gratis versie slaapt na 15 minuten zonder bezoekers, dus het eerste verzoek kan tot een minuut duren.
 
 ## Datamodel
 
@@ -71,9 +94,9 @@ Optionele query parameters:
 
 Voorbeelden:
 
-    http://localhost:3000/api/messages
-    http://localhost:3000/api/messages?year=1991
-    http://localhost:3000/api/messages?year=1991&limit=10
+    https://drivenby23-api.onrender.com/api/messages
+    https://drivenby23-api.onrender.com/api/messages?year=1991
+    https://drivenby23-api.onrender.com/api/messages?year=1991&limit=10
 
 Mogelijke antwoorden:
 
@@ -97,7 +120,7 @@ Body (JSON):
 Testen met curl:
 
 ```bash
-curl -i -X POST http://localhost:3000/api/messages -H "Content-Type: application/json" -d '{"text":"Nooit opgeven","year":1991}'
+curl -i -X POST https://drivenby23-api.onrender.com/api/messages -H "Content-Type: application/json" -d '{"text":"Nooit opgeven","year":1991}'
 ```
 
 Mogelijke antwoorden:

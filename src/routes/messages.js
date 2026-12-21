@@ -37,6 +37,33 @@ router.get('/stats', async (req, res, next) => {
   }
 });
 
+// GET /api/messages/random: één willekeurige boodschap ophalen
+// Optioneel: ?year=1991 (één kampioensjaar)
+router.get('/random', async (req, res, next) => {
+  try {
+    const pipeline = [];
+
+    if (req.query.year !== undefined) {
+      const year = Number(req.query.year);
+      if (!YEARS.includes(year)) {
+        return res.status(400).json({
+          status: 'fail',
+          data: { year: 'Het jaar moet 1991, 1992, 1993, 1996, 1997 of 1998 zijn' },
+        });
+      }
+
+      pipeline.push({ $match: { year } });
+    }
+
+    pipeline.push({ $sample: { size: 1 } });
+    const [message] = await Message.aggregate(pipeline);
+
+    res.status(200).json({ status: 'success', data: { message: message ?? null } });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // GET /api/messages: boodschappen ophalen, de nieuwste eerst
 // Optioneel: ?year=1991 (één kampioensjaar) en ?limit=10 (aantal)
 router.get('/', async (req, res, next) => {

@@ -81,8 +81,29 @@ Alle antwoorden volgen het [JSend](https://github.com/omniti-labs/jsend)-formaat
 |---|---|---|
 | GET | `/api/health` | Controleert of de API werkt |
 | GET | `/api/messages` | Haalt boodschappen op, de nieuwste eerst |
+| GET | `/api/messages/random` | Haalt één willekeurige boodschap op |
 | GET | `/api/messages/stats` | Aantal boodschappen per kampioensjaar en het totaal |
 | POST | `/api/messages` | Slaat een boodschap van een bezoeker op |
+
+### GET /api/messages/random
+
+Haalt één willekeurige boodschap op. Met de optionele parameter `year` kun je
+de resultaten beperken tot één kampioensjaar (1991, 1992, 1993, 1996, 1997 of
+1998).
+
+Voorbeelden:
+
+    https://drivenby23-api.onrender.com/api/messages/random
+    https://drivenby23-api.onrender.com/api/messages/random?year=1991
+
+Mogelijke antwoorden:
+
+| Status | Wanneer | Antwoord |
+|---|---|---|
+| 200 | Boodschap gevonden | `{ "status": "success", "data": { "message": { ... } } }` |
+| 200 | Geen passende boodschap gevonden | `{ "status": "success", "data": { "message": null } }` |
+| 400 | Ongeldig jaar | `{ "status": "fail", "data": { "year": "..." } }` |
+| 500 | Onverwachte fout in de server | `{ "status": "error", "message": "Er ging iets mis op de server" }` |
 
 ### GET /api/messages
 

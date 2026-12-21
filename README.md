@@ -81,6 +81,7 @@ Alle antwoorden volgen het [JSend](https://github.com/omniti-labs/jsend)-formaat
 |---|---|---|
 | GET | `/api/health` | Controleert of de API werkt |
 | GET | `/api/messages` | Haalt boodschappen op, de nieuwste eerst |
+| GET | `/api/messages/stats` | Aantal boodschappen per kampioensjaar en het totaal |
 | POST | `/api/messages` | Slaat een boodschap van een bezoeker op |
 
 ### GET /api/messages
@@ -104,6 +105,38 @@ Mogelijke antwoorden:
 |---|---|---|
 | 200 | Boodschappen opgehaald | `{ "status": "success", "data": { "messages": [ ... ] } }` |
 | 400 | Ongeldig jaar of ongeldige limit | `{ "status": "fail", "data": { "year": "...", "limit": "..." } }` |
+| 500 | Onverwachte fout in de server | `{ "status": "error", "message": "Er ging iets mis op de server" }` |
+
+### GET /api/messages/stats
+
+Geeft per kampioensjaar het aantal boodschappen, ook de jaren zonder boodschappen (met 0), en het totaal. De frontend kan dit gebruiken om per jaar te tonen hoeveel bezoekers iets achterlieten.
+
+Voorbeeld:
+
+    https://drivenby23-api.onrender.com/api/messages/stats
+
+Antwoord:
+
+```json
+{
+  "status": "success",
+  "data": {
+    "perJaar": {
+      "1991": 2,
+      "1992": 1,
+      "1993": 0,
+      "1996": 1,
+      "1997": 0,
+      "1998": 0
+    },
+    "totaal": 4
+  }
+}
+```
+
+| Status | Wanneer | Antwoord |
+|---|---|---|
+| 200 | Aantallen opgehaald | `{ "status": "success", "data": { "perJaar": { ... }, "totaal": 4 } }` |
 | 500 | Onverwachte fout in de server | `{ "status": "error", "message": "Er ging iets mis op de server" }` |
 
 ### POST /api/messages

@@ -7,6 +7,36 @@ const router = Router();
 const STANDAARD_LIMIT = 50;
 const MAX_LIMIT = 100;
 
+// GET /api/messages/stats: aantal boodschappen per kampioensjaar + totaal
+router.get('/stats', async (req, res, next) => {
+  try {
+    // De database groepeert per jaar en telt hoeveel boodschappen er zijn
+    const groepen = await Message.aggregate([
+      { $group: { _id: '$year', aantal: { $sum: 1 } } },
+    ]);
+
+    // Elk kampioensjaar start op 0, zodat ook lege jaren in het antwoord staan
+    const perJaar = {};
+    for (const jaar of YEARS) {
+      perJaar[jaar] = 0;
+    }
+
+    // De getelde aantallen invullen
+    for (const groep of groepen) {
+      if (groep._id in perJaar) {
+        perJaar[groep._id] = groep.aantal;
+      }
+    }
+
+    // Totaal van alle jaren samen
+    const totaal = Object.values(perJaar).reduce((som, aantal) => som + aantal, 0);
+
+    res.status(200).json({ status: 'success', data: { perJaar, totaal } });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // GET /api/messages: boodschappen ophalen, de nieuwste eerst
 // Optioneel: ?year=1991 (één kampioensjaar) en ?limit=10 (aantal)
 router.get('/', async (req, res, next) => {
